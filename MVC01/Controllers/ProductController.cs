@@ -4,8 +4,60 @@ using System.Net.Security;
 
 namespace MVC01.Controllers
 {
+    //[Route("test")]
     public class ProductController : Controller
     {
+        // Get BaseUrl/Products/GetById  -> id=0 , otherId=0
+        // Get BaseUrl/Products/GetById/10  -> id=0 , otherId=0 [only get from query]
+        // Get BaseUrl/Products/GetById?id10  -> id=10 , otherId=0 
+        // Get BaseUrl/Products/GetById?otherId=10  -> id=0 , otherId=0 [only get with name id2] 
+        // Get BaseUrl/Products/GetById?id2=10  -> id=0 , otherId=10   
+        [HttpGet]
+        public IActionResult GetById([FromQuery] int id,[FromQuery(Name = "id2")] int otherId)
+        {
+            return View();
+        }
+
+        [HttpGet]
+        public IActionResult Search(ProductFilter filter) // Binder create new object From Product Filter, FIll each Property By It's name  
+        {
+            return View();
+        }
+
+
+
+        // Get BaseUrl/Product/SearchById => Id = 0
+        // Get BaseUrl/Product/SearchById/10 => Id = 10 [Bind From Route]
+        // Get BaseUrl/Product/SearchById?id=10 => Id = 10 [Bind From Query]
+        // Get BaseUrl/Product/SearchById/10?id=10 => Id = 10 [By Order Bind From Route]
+
+        [HttpGet]
+        public IActionResult SearchById(int id) 
+        {
+            return View();
+        }
+
+
+
+
+        //Get BaseUrl/json
+        [HttpGet("json")]
+        public IActionResult JsonAction() 
+        {
+            return Json("Hello From Json Action");
+        }
+
+        [HttpGet("ProductCode/{code:int}")]
+        public IActionResult GetProductByCode(int code) 
+        {
+            return Json(new Product() { Id = code, Name = "airpods" });
+        }
+        
+
+
+
+
+
         // Action
         //[HttpGet]  // By default, HttpGet
         //Get -> BaseUrl/Product/TestAction
@@ -23,6 +75,7 @@ namespace MVC01.Controllers
         //    return Content("<h1>Hello from Index</h1>", "text/html");
 
         //}
+
         [HttpGet]
         public ViewResult Index() 
         {
@@ -40,6 +93,9 @@ namespace MVC01.Controllers
             return Json(products);
         }
 
+
+        // BaseUrl/Products/GetProductsById/11
+        // BaseUrl/Shop/11
         public IActionResult GetProductById(int id) 
         {
             if (id < 0)

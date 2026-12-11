@@ -1,8 +1,10 @@
+using MVC01.CustomMiddlewares;
+
 namespace MVC01
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +24,16 @@ namespace MVC01
 
             var app = builder.Build();
 
+            app.UseMiddleware<RequestTimingMiddleware>();
+
+            //app.Use(async (context, next) =>
+            //{
+            //    Console.WriteLine("Hello"); // Request
+            //    await next.Invoke();
+            //    Console.WriteLine("Bye"); // Response
+
+            //});
+
             // Configure the HTTP request pipeline(MiddleWare).
             if (!app.Environment.IsDevelopment())
             {
@@ -34,8 +46,21 @@ namespace MVC01
             app.UseRouting();
 
             app.UseAuthorization();
+            app.UseAuthentication();
 
             app.MapStaticAssets();
+
+            // any custom routing shoud be before Default route
+            // BaseUrl/Shop//11
+            app.MapControllerRoute(
+                name: "shop",
+                pattern: "shop/{id}",
+                defaults: new 
+                {
+                    controller = "Product",
+                    action = "GetProductById"
+                });
+
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")
